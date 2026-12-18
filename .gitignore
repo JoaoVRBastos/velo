@@ -29,3 +29,11 @@ dist-ssr
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+.vercel
+
+# Variáveis de ambiente (secrets nunca vão pro repositório)
+.env
+
+# Estado local do Supabase CLI (projeto vinculado)
+supabase/.temp/
