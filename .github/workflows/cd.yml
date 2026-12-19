@@ -95,7 +95,9 @@ jobs:
   e2e-tests:
     name: Run E2E Tests
     needs: [build-and-deploy]
-    runs-on: ubuntu-latest
+    # Fixado no 24.04: o ubuntu-latest passou a ser o 26.04, que o
+    # Playwright 1.57 não suporta ("does not support chromium on ubuntu26.04")
+    runs-on: ubuntu-24.04
 
     steps:
       # 1. Faz checkout do código do repositório
@@ -127,6 +129,8 @@ jobs:
           BASE_URL: ${{ needs.build-and-deploy.outputs.deployment-url }}
           # Massa de testes (insert/delete direto no Postgres) somente no banco de PREVIEW
           DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
+          # Reporter do TestDino (@testdino/playwright) envia os resultados durante a execução
+          TESTDINO_TOKEN: ${{ secrets.TD_TOKEN }}
 
       # 7. Relatório de Testes Automatizados
       - name: Upload Playwright report
@@ -135,11 +139,6 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report
-      
-      # 8. Publicar report JSON do TestDino
-      - name: Publish Testdino Report
-        if: ${{ !cancelled() }}
-        run: npx tdpw upload ./playwright-report --token=${{ secrets.TD_TOKEN }}
 
   # O build de preview tem as VITE_SUPABASE_* do Supabase de PREVIEW embutidas no
   # bundle (VITE_* viram strings literais em tempo de build). Promover esse mesmo
