@@ -41,6 +41,11 @@ export default defineConfig({
     ['html', { outputDir: './playwright-report' }],
     // Mandatory reporter for JSON results
     ['json', { outputFile: './playwright-report/report.json' }],
+    // TestDino: envia os resultados em tempo real durante a execução.
+    // Só é ativado quando houver token (no CI), para não afetar execuções locais.
+    ...(process.env.TESTDINO_TOKEN
+      ? [['@testdino/playwright', { token: process.env.TESTDINO_TOKEN }] as const]
+      : []),
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
